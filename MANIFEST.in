@@ -1,0 +1,4 @@
+include README.md ROADMAP.md
+recursive-include examples *.py
+recursive-include gallery *.png
+include bend.svg

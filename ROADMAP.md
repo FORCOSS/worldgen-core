@@ -1,6 +1,6 @@
 # Worldgen Core roadmap
 
-This is a direction for future releases. Only the first section is available today.
+This is a direction for future releases. The first two milestones are available today.
 
 ## 0.1 · Terrain and river geometry
 
@@ -8,10 +8,16 @@ This is a direction for future releases. Only the first section is available tod
 - A separate fitter for an existing river guide on terrain measured in metres.
 - Synthetic fixtures, geometry checks and a worked example.
 
+## 0.2 · Shared physical generation
+
+- Extract land composition, ridge construction, erosion, climate, drainage networks, lakes and biomes.
+- Expose regional bedrock, terrain, incision, sediment, habitat and seasonal water kernels.
+- Verify the game adapters against archived numeric outputs and use the public island in the profile.
+
 ## Next · Connect the layers
 
 - Document grid spacing, units, origin and water level in one portable map format.
-- Derive drainage, watersheds, tributaries and lake outlets from that map. Test flat regions, sinks, confluences and map edges.
+- Carry upstream discharge into regional routing across map boundaries. Test flat regions, sinks, confluences and map edges.
 - Make the 2D map, 3D terrain and river exports agree in world coordinates. Keep style changes independent of simulation state.
 - Add vegetation rules for altitude, slope, soil and available water. Export species and instance transforms separately from engine-specific models.
 - Track algorithm versions, deterministic seeds, runtime, memory and output changes for every release.

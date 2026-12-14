@@ -5,11 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "forcoss-worldgen-core"
 license = "MIT"
-version = "0.1.0"
+version = "0.2.0"
 description = "Seeded island maps, 3D terrain export and smooth river geometry."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2.0,<3", "scipy>=1.14,<2"]
+dependencies = ["numpy>=2.0,<3", "scipy>=1.14,<2", "pillow>=10"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+worldgen_core = ["drainage_solver.cpp"]

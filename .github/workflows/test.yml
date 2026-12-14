@@ -18,3 +18,5 @@ jobs:
       - run: python examples/bend.py
       - run: python -m worldgen_core.island --out sample.obj
       - run: python -m worldgen_core.island --out sample.png
+      - run: python -m worldgen_core.island --out layers.npz
+      - run: python examples/region.py

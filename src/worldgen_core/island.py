@@ -3,11 +3,12 @@
 import argparse
 import struct
 import zlib
-from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import map_coordinates
+
+from .world import generate
+from .world import terrain as build_terrain
 
 # Deep sea, shallows, sand, meadow, forest, rock, high rock, snow.
 PALETTES = {
@@ -19,30 +20,8 @@ PALETTES = {
 
 def island(seed="shore", size=129):
     """Return a square heightmap. Water lies at zero. The domain spans [-1,1]²."""
-    if not 17 <= size <= 2049:
-        raise ValueError("Choose a grid size between 17 and 2049")
-    rng = np.random.default_rng(
-        int.from_bytes(sha256(seed.encode()).digest()[:8], "little")
-    )
-    y, x = np.mgrid[-1 : 1 : complex(size), -1 : 1 : complex(size)]
-
-    def noise(scale):
-        samples = rng.uniform(-1, 1, (scale + 4, scale + 4))
-        return map_coordinates(
-            samples, [1 + (y + 1) * scale / 2, 1 + (x + 1) * scale / 2], order=3
-        )
-
-    broad = noise(5)
-    detail = sum(
-        noise(k) * a for k, a in [(10, 0.073), (19, 0.034), (38, 0.017), (79, 0.008)]
-    )
-    coast = 0.25 * (1 - (x / 0.89) ** 2 - ((y + 0.08) / 0.63) ** 2)
-    bay = 0.19 * np.exp(-(((y - 0.37) / 0.28) ** 2) - (x / 0.44) ** 2)
-    ridge = np.exp(-(((y + 0.25 + 0.08 * np.cos(7 * x)) / 0.26) ** 2) - (x / 0.64) ** 4)
-    peaks = ridge * (0.29 + 0.17 * broad + 0.13 * noise(9) + detail)
-    h = coast - bay + 0.065 * broad + detail + peaks
-    rim = np.maximum(0, (np.maximum(abs(x), abs(y)) - 0.87) * 2)
-    return np.maximum(-0.18, h - rim)
+    height, _, _, _ = build_terrain(seed, size)
+    return height / 8500.0
 
 
 def colors(height, style="alpine"):
@@ -99,10 +78,13 @@ if __name__ == "__main__":
     parser.add_argument("--style", choices=PALETTES, default="alpine")
     parser.add_argument("--out", type=Path, required=True)
     opt = parser.parse_args()
+    if opt.out.suffix.lower() == ".npz":
+        generate(opt.seed, opt.size).save(opt.out)
+        raise SystemExit(0)
     terrain = island(opt.seed, opt.size)
     if opt.out.suffix.lower() == ".obj":
         write_obj(opt.out, terrain)
     elif opt.out.suffix.lower() == ".png":
         write_png(opt.out, terrain, opt.style)
     else:
-        parser.error("Choose a .png or .obj output file")
+        parser.error("Choose a .png, .npz or .obj output file")
