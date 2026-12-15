@@ -2,11 +2,23 @@
 
 Generate an island from a seed, explore its mountain ranges and zoom into a valley. Worldgen Core is a Python library for procedural terrain, climate and drainage. It grew out of a game I’m building.
 
-[Explore Shoreline in 3D ↗](https://forcoss.github.io/FORCOSS/) · [Download](https://github.com/FORCOSS/worldgen-core/releases/latest) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md)
+[Open the atlas ↗](https://forcoss.github.io/worldgen-core/) · [Visit in 3D](https://forcoss.github.io/FORCOSS/) · [Download](https://github.com/FORCOSS/worldgen-core/releases/latest) · [Examples](examples/README.md) · [Roadmap](ROADMAP.md)
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="showcase/atlas.png">
+  <img src="showcase/preview.webp" width="800" alt="One island shown as relief, rainfall and biome maps, followed by the Frost and Ember palettes.">
+</picture>
+
+[Watch the atlas tour](https://forcoss.github.io/worldgen-core/demo.mp4) · [Atlas screenshot](showcase/atlas.png) · [Rainfall](showcase/rainfall.png)
+
+<details>
+<summary>Three palettes for the same terrain</summary>
 
 | Alpine | Ember | Frost |
 | --- | --- | --- |
 | ![Alpine island](gallery/alpine.png) | ![Autumn island](gallery/ember.png) | ![Snow-covered island](gallery/frost.png) |
+
+</details>
 
 [MIT license](LICENSE) · [How the extraction was checked](examples/README.md#extraction-checks)
 

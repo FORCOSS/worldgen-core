@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worldgen Core · Island atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#092937;color:#f6f1dc;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1360px,93%);margin:auto}header,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:22px 0;border-bottom:1px solid #ffffff36}footer{border:0;border-top:1px solid #ffffff36}
+small,header,footer,output{font:12px/1.5 ui-monospace,monospace;letter-spacing:.08em}small,header strong{color:#f4d38b}
+a{color:#d8f3e8;text-underline-offset:5px}
+section{display:grid;grid-template-columns:29% 1fr;align-items:center;gap:2%;padding:20px 0}
+h1{font:normal clamp(48px,6.7vw,100px)/.95 Georgia,serif;letter-spacing:-.055em;margin:19px 0}
+p{color:#b6d2d6;max-width:29em}
+nav{display:grid;margin:25px 0;grid-template-columns:1fr 1fr;gap:8px}
+button{color:#d6e5df;font:inherit;cursor:pointer;background:transparent;border:1px solid #ffffff38;text-align:left;padding:10px 12px;border-radius:4px}
+button:hover{border-color:#ffe097}button[aria-pressed=true]{color:#102f35;background:#f6e8c1}
+h2{font:normal 30px Georgia,serif;margin:12px 0 0}
+#note{min-height:75px;font-size:15px}
+figure{margin:0;position:relative;background:#0d3544;border-radius:9px;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:1.26;cursor:crosshair}
+.legend{background:#072834ce;position:absolute;bottom:0;left:0;right:0;padding:13px 18px;font:13px ui-monospace,monospace}
+#ramp{width:min(11vw,136px);height:8px;display:inline-block;margin:0 10px}
+#cursor{position:absolute;width:18px;height:18px;border:2px solid #fff9d8;box-shadow:0 0 0 2px #092937;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#cursor:after{content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:white;top:5px;left:5px}
+.readout{position:absolute;top:17px;left:18px;background:#08222fe3;border-left:3px solid #f4d38b;padding:8px 12px;pointer-events:none}
+output{display:block;font-size:14px;color:#fff4d8}
+@media(max-width:850px){section{display:flex;flex-direction:column;align-items:stretch;gap:10px}h1{font-size:48px;margin:10px 0}nav{grid-template-columns:repeat(3,1fr);margin:10px 0}button{padding:8px 6px;font-size:14px;text-align:center}#note{min-height:0}header,footer{padding:12px 0;font-size:11px}.readout{top:5px;left:5px;padding:4px 8px}output,.legend{font-size:11px}.legend{padding:6px;gap:2px}.readout small{display:none}figure{order:-1}aside>small{display:none}p{margin:8px 0}}
+</style>
+<main>
+<header><strong>△ &nbsp; WORLDGEN CORE</strong><a href="https://github.com/FORCOSS/worldgen-core">Python source ↗</a></header>
+<section>
+<aside>
+<small>FIELD ATLAS &nbsp; / &nbsp; 01</small>
+<h1>One island,<br>six views.</h1>
+<p>Trace the spine of a mountain range, find the rain shadow and see which forests grow below the peaks.</p>
+<nav aria-label="Map views">
+<button data-layer="alpine">Alpine</button><button data-layer="height">Elevation</button>
+<button data-layer="rain">Rainfall</button><button data-layer="biome">Biomes</button>
+<button data-layer="ember">Ember</button><button data-layer="frost">Frost</button>
+</nav>
+<h2 id="label">Alpine</h2><p id="note"></p>
+<a href="https://forcoss.github.io/FORCOSS/">Visit the island in 3D ↗</a>
+</aside>
+<figure><canvas id="map" width="1512" height="1200" aria-label="Island map. Select a location or use the arrow keys to inspect a point." tabindex="0"></canvas>
+<div id="cursor"></div>
+<div class="readout"><small id="pos"></small><output id="value"></output></div>
+<div class="legend"><span id="key"></span><span>6 km / cell</span></div></figure>
+</section>
+<footer><span>SEED &nbsp; FORCOSS &nbsp; · &nbsp; 193 × 193</span><a href="demo.mp4">Watch the tour</a><a href="https://github.com/FORCOSS/worldgen-core/releases/tag/v0.3.1">Download this map ↗</a></footer>
+</main>
+<script src="layers.js"></script>
+<script>
+const $=s=>document.getElementById(s), cv=$('map'),ctx=cv.getContext('2d');
+const names=['Water','Glacier','Highlands','Tundra','Taiga','Mixed forest','Broadleaf forest','Forest steppe','Steppe','Mediterranean scrub','Savanna','Monsoon forest','Rainforest','Semi-desert','Rock desert','Sand desert','Marsh','Mangroves','Mountain meadow'];
+const colors=['133e52','eefaff','8a8583','b7c8ac','226659','3b825e','5a9a51','95b25f','c4c475','ac9762','dbac70','54ae80','156b52','d6a86e','be845e','f8dca1','65999e','348589','aaca8c'];
+const data={
+ alpine:['Alpine','Green foothills give way to stone and snow. Select a point to read its elevation and annual rainfall.',['f2d594','9dbf61','397355','45675e','8999a2','fffcec']],
+ height:['Elevation','Every shade is tied to height above sea level. The highest point reaches 7,133 metres.',['154856','328580','add299','ebd59d','c17c57','fdf0e6']],
+ rain:['Annual rainfall','Follow the wet mountain slopes and the dry ground beyond them. Pick the same spot in the biome view.',['e6b56c','ffeabe','93c7ad','459eb1','4b68ac','463e7e']],
+ biome:['Biomes','Each land cell has a climate class. Tap or use the arrow keys to identify it at the crosshair.',colors],
+ ember:['Ember','A warm palette for the same elevation field. Changing the colors leaves the terrain and climate untouched.',['ffdf94','ee994f','c45734','9f4641','825c77','ffe5d4']],
+ frost:['Frost','A winter palette reveals the ridges. Switch to Elevation to read the underlying heights.',['b5e3eb','81b3c2','507795','587494','b2ccdc','ffffff']]
+};
+const rgb=c=>c.match(/../g).map(s=>parseInt(s,16));
+function blend(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
+function ramp(p,t){const n=Math.min(1,Math.max(0,t))*(p.length-1),k=Math.min(p.length-2,Math.floor(n));return blend(p[k],p[k+1],n-k)}
+const h=atlas.height,n=h.length;
+let x=96,y=79,current='alpine';
+function read(){
+ const z=h[y][x],water=atlas.water[y][x];
+ $('pos').textContent='CELL '+x+' / '+y;
+ $('value').textContent=water?({1:'Ocean',3:'Lake',4:'Salt lake'}[water]+' · '+z+' m'):current==='biome'?names[atlas.biome[y][x]]:current==='rain'?atlas.rain[y][x]+' mm / year':z+' m · '+atlas.rain[y][x]+' mm / year';
+ $('cursor').style.left=((x+.5)/n*100)+'%';
+ $('cursor').style.top=(((y+.5)/n-.5)*126+50)+'%';
+}
+function paint(mode){
+ current=mode;
+ const [title,note,hex]=data[mode],palette=hex.map(rgb);
+ $('label').textContent=title;$('note').textContent=note;
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.layer===mode));
+ const ends=mode==='biome'?['Ice','Meadow']:mode==='rain'?['0','3,000+ mm']:['0','7,133 m'];
+ const rampEl=document.createElement('span');rampEl.id='ramp';
+ rampEl.style.background='linear-gradient(90deg,'+hex.slice(mode==='biome'?1:0).map(k=>'#'+k).join(',')+')';
+ $('key').replaceChildren(ends[0],rampEl,ends[1]);
+ if(mode==='biome')$('key').textContent='Select a color to identify the biome';
+ const base=document.createElement('canvas');base.width=base.height=n;
+ const c=base.getContext('2d'),img=c.createImageData(n,n);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   const z=h[j][i],w=atlas.water[j][i],dh=(h[j][Math.min(n-1,i+1)]-h[j][Math.max(0,i-1)]+h[Math.min(n-1,j+1)][i]-h[Math.max(0,j-1)][i]);
+   const light=mode==='biome'||mode==='rain'||w?1:1+Math.max(-.4,Math.min(.28,dh/4500));
+   let color=w?blend([13,53,68],[42,137,149],Math.exp(Math.min(z,0)/800)):mode==='biome'?palette[atlas.biome[j][i]]:ramp(palette,mode==='rain'?atlas.rain[j][i]/3000:mode==='height'?z/7133:Math.sqrt(z/7000));
+   img.data.set([...color.map(q=>q*light),255],4*(j*n+i))
+ }
+ c.putImageData(img,0,0);ctx.imageSmoothingEnabled=mode!=='biome';ctx.drawImage(base,0,-156,1512,1512);
+ read()
+}
+cv.onpointerdown=e=>{const b=cv.getBoundingClientRect();x=Math.min(n-1,Math.floor(n*(e.clientX-b.left)/b.width));y=Math.floor(n*(.5+(e.clientY-b.top-b.height/2)/b.width));read()};
+cv.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();x=Math.max(0,Math.min(n-1,x+(e.key==='ArrowRight')-(e.key==='ArrowLeft')));y=Math.max(20,Math.min(172,y+(e.key==='ArrowDown')-(e.key==='ArrowUp')));read()};
+for(const b of document.querySelectorAll('button'))b.onclick=()=>paint(b.dataset.layer);
+paint(current)
+</script></html>
