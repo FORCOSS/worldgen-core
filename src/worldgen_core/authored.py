@@ -1,11 +1,39 @@
 """Rebuild relief from authored masks without changing a published coastline."""
 
 import numpy as np
-from scipy.ndimage import zoom
+from scipy.ndimage import distance_transform_edt, zoom
 
 from .grid import PARENT_CELL_M
 from .mountains import shape_valleys
 from .relief import erode, heights_v2, mountain_detail, plain_floor, plain_tilt
+
+
+def blend_protected(height, baseline, locked, *, transition_cells=12):
+    """Fade only the change in elevation along fixed coastlines and reserves.
+
+    Preserve a one-cell collar, then ease the displacement in with zero
+    derivative at both ends. Distant terrain and every locked value are exact.
+    """
+    if not np.isfinite(transition_cells) or transition_cells <= 0:
+        raise ValueError("Expected a positive blend width")
+    height, baseline, locked = (
+        np.asarray(height),
+        np.asarray(baseline),
+        np.asarray(locked, bool),
+    )
+    if (
+        height.ndim != 2
+        or height.shape != baseline.shape
+        or height.shape != locked.shape
+    ):
+        raise ValueError("Expected registered terrain, baseline and mask")
+    if not locked.any():
+        return height.copy()
+    t = np.clip((distance_transform_edt(~locked) - 1) / transition_cells, 0, 1)
+    result = np.where(
+        t == 1, height, baseline + (height - baseline) * (t * t * (3 - 2 * t))
+    )
+    return result.astype(np.result_type(height, baseline, np.float32))
 
 
 def build_relief(
@@ -78,4 +106,5 @@ def build_relief(
     height = np.where(locked, height, np.maximum(height + correction, floor)).astype(
         np.float32
     )
-    return shape_valleys(height, land, ice, cell_m=PARENT_CELL_M, protected=locked)
+    shaped = shape_valleys(height, land, ice, cell_m=PARENT_CELL_M, protected=locked)
+    return shaped if baseline is None else blend_protected(shaped, baseline, locked)

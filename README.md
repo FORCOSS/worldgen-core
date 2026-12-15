@@ -77,6 +77,10 @@ The regional sampler reconstructs the parent surface, adds bedrock, scarps, frac
 
 [Seasonal water](src/worldgen_core/season.py) accepts mean temperature, annual temperature range and precipitation. [Ground cover](src/worldgen_core/cover.py) places rock and low vegetation on a local triangular surface with seasonal wetness. See the [synthetic example](tests/test_cover.py) for the required fields. The 3D viewer uses a separate stylized tree renderer.
 
+## Authored baselines
+
+When [build_relief](src/worldgen_core/authored.py) receives a baseline, water, ice and protected cells retain their source heights. A single cell of untouched terrain surrounds the mask. Over the next twelve parent cells the new elevation blends into the old surface. Free-standing islands generated without a baseline are unchanged by this transition.
+
 ## Fit a river
 
 ![A gold grid route over a turquoise fitted centerline](bend.svg)

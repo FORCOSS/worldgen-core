@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+from worldgen_core.authored import blend_protected
 from worldgen_core.island import write_obj
 from worldgen_core.lod import height_scale, overview
 from worldgen_core.mountains import hillslope_transport, ridge_weight, shape_valleys
@@ -11,6 +12,22 @@ from worldgen_core.world import generate
 
 
 class ReliefTests(unittest.TestCase):
+    def test_authored_lake_keeps_shore_and_blends_change(self):
+        old = np.full((41, 41), 80.0, dtype=np.float32)
+        old[18:23, 18:23] = 15
+        lock = old == 15
+        for direction in (1, -1):
+            proposed = old + direction * 3600
+            revised = blend_protected(proposed, old, lock)
+            np.testing.assert_array_equal(revised[lock], old[lock])
+            self.assertEqual(revised[20, 23], old[20, 23])
+            self.assertEqual(revised[20, 35], proposed[20, 35])
+            self.assertLess(float(np.max(abs(np.diff(revised, axis=1)))), 450)
+            self.assertTrue(np.all(direction * np.diff(revised[20, 23:]) >= 0))
+            np.testing.assert_array_equal(
+                blend_protected(proposed, old, ~np.ones_like(lock)), proposed
+            )
+
     def test_outliers_cannot_excavate_ridges(self):
         x = np.array([-3, -1, -0.5, 0, 0.5, 1, 2.63675781])
         np.testing.assert_array_equal(ridge_weight(x), [0, 0, 0.125, 1, 0.125, 0, 0])
