@@ -1,6 +1,6 @@
 # Worldgen Core
 
-Build a world from a seed, then zoom into an inland region. The same 6 km grid drives the 2D map, the 3D terrain and the regional sampler. Worldgen Core 0.2 extracts terrain, climate, drainage and ecology algorithms from a game under development. The example uses its own island layout and mountain spines.
+Build a world from a seed, then zoom into an inland region. The same 6 km grid drives the 2D map, the 3D terrain and the regional sampler. Worldgen Core extracts terrain, climate, drainage and ecology algorithms from a game under development. The example uses its own island layout and mountain spines.
 
 [Explore the island in 3D](https://forcoss.github.io/FORCOSS/) · [Download the release](https://github.com/FORCOSS/worldgen-core/releases) · [Roadmap](ROADMAP.md)
 
@@ -33,7 +33,20 @@ python -m worldgen_core.island --seed FORCOSS --size 384 --out layers.npz
 
 Choose `alpine`, `ember` or `frost` for the PNG. The OBJ is an untextured, Y-up mesh that includes the seafloor. Add a water plane at Y = 0 in your viewer. Use the same seed **and resolution** for matching exports. The seed can be any string.
 
-The PNG and OBJ scale elevations by 1/8500 for display. The NPZ contains six aligned arrays in row-major order. Load it with `numpy.load("layers.npz", allow_pickle=False)`.
+OBJ coordinates use the same scale on all three axes by default. The distance between the first and last column is two scene units, or `(size - 1) × 6000` metres. The PNG palette and the legacy `island()` function still use heights divided by 8500. Pass those normalized heights to `write_obj`. The `World` object stores metres.
+
+For the Shoreline overview, use a display-only vertical exaggeration of 9. Use `--lod` to refine the same map. Changing `--size` creates a different map.
+
+```sh
+python -m worldgen_core.island --seed FORCOSS --size 193 --lod 1 --exaggeration 9 --out overview.obj
+python -m worldgen_core.island --seed FORCOSS --size 193 --lod 2 --out relief.png
+```
+
+[Overview levels](src/worldgen_core/lod.py) 0, 1 and 2 have 6, 3 and 1.5 km vertex spacing. A 193-sample axis becomes 385 and then 769 samples. Intermediate vertices use the regional rock model relative to its interpolated baseline. Shared heights are identical. These are display meshes, separate from the 12 m simulations below. For large worlds request an inclusive parent-index crop such as `overview(world, 2, window=(0, 0, 192, 192))`. The maximum refined side is 2049 vertices. Refined CLI meshes require a parent size of at least 48.
+
+[Relief generation](src/worldgen_core/mountains.py) bounds ridge contributions before cubing, moves material between steep neighbouring cells and cuts valleys along the full-resolution downhill network. The slope threshold describes a six-kilometre average. It should not be used as a local slope limit. The subsequent climate and drainage stages run on the revised DEM.
+
+The NPZ contains six aligned arrays in row-major order. Load it with `numpy.load("layers.npz", allow_pickle=False)`.
 
 | Array | Meaning |
 | --- | --- |
@@ -89,10 +102,12 @@ print(result.curve_xy_m.shape, result.yx.shape)
 
 ## Verification
 
-The numeric kernels were checked against the source generator on identical controls. The 193 × 193 public fixture matched the legacy terrain, temperature, precipitation, flow graph, lake and biome calculations, including 228 river polylines. Three private 27 km regions were replayed against their archived arrays. All 750 compared arrays matched byte for byte across terrain, seasonal water, channel routing and drainage. This is a local reference check. Public CI uses only synthetic and public inputs.
+The 0.3 tests check high noise inputs, protected areas, sediment conservation during slope transport, drainage, physical scale and exact agreement of nested meshes.
+
+The original 0.2 extraction was checked against the source generator on identical controls. The 193 × 193 public fixture matched the legacy terrain, temperature, precipitation, flow graph, lake and biome calculations, including 228 river polylines. Three private 27 km regions were replayed against their archived arrays. All 750 compared arrays matched byte for byte across terrain, seasonal water, channel routing and drainage. This is a local reference check. Public CI uses only synthetic and public inputs.
 
 ## Compatibility
 
-Version 0.2 changes terrain for existing seeds. Use [v0.1.0](https://github.com/FORCOSS/worldgen-core/tree/v0.1.0) to reproduce the original demonstration. The game retains its own authored maps, geographic constraints, routing boundaries, visual assets and engine integration. Geological time is planned. The current model generates a static world and can simulate seasonal water on it.
+Version 0.3 changes ridge heights, drainage and OBJ proportions. Pin [v0.2.0](https://github.com/FORCOSS/worldgen-core/tree/v0.2.0) to reproduce the first extracted model. Use [v0.1.0](https://github.com/FORCOSS/worldgen-core/tree/v0.1.0) to reproduce the original demonstration. The game retains its own authored maps, geographic constraints, routing boundaries, visual assets and engine integration. Geological time is planned. The current model generates a static world and can simulate seasonal water on it.
 
 For a bug report, include the version, a minimal synthetic example, the expected result and the actual output.

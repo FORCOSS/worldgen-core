@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .lod import height_scale, overview
 from .world import generate
 from .world import terrain as build_terrain
 
@@ -54,13 +55,15 @@ def write_png(path, height, style="alpine"):
     )
 
 
-def write_obj(path, height):
+def write_obj(path, height, *, exaggeration=1.0, cell_m=6000):
     """Triangulated terrain with Y up, no water plane or textures."""
     rows, cols = height.shape
+    scale = height_scale(cols, 2, exaggeration, cell_m)
+    elevation = height.astype(float) * 8500 * scale
     with Path(path).open("w", encoding="ascii") as f:
-        for j, row in enumerate(height):
+        for j, row in enumerate(elevation):
             f.writelines(
-                f"v {2 * i / (cols - 1) - 1:.6f} {h:.6f} {2 * j / (rows - 1) - 1:.6f}\n"
+                f"v {2 * i / (cols - 1) - 1:.6f} {h:.6f} {(2 * j - (rows - 1)) / (cols - 1):.6f}\n"
                 for i, h in enumerate(row)
             )
         for j in range(rows - 1):
@@ -77,13 +80,36 @@ if __name__ == "__main__":
     parser.add_argument("--size", type=int, default=129)
     parser.add_argument("--style", choices=PALETTES, default="alpine")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--exaggeration",
+        type=float,
+        default=1.0,
+        help="OBJ vertical exaggeration, 1 for physical scale",
+    )
+    parser.add_argument(
+        "--lod",
+        type=int,
+        choices=(0, 1, 2),
+        default=0,
+        help="Nested geometry for OBJ or PNG",
+    )
     opt = parser.parse_args()
+    if opt.exaggeration != 1 and opt.out.suffix.lower() != ".obj":
+        parser.error("--exaggeration applies only to OBJ")
     if opt.out.suffix.lower() == ".npz":
+        if opt.lod:
+            parser.error("NPZ stores the simulation grid; use OBJ or PNG for --lod")
         generate(opt.seed, opt.size).save(opt.out)
         raise SystemExit(0)
-    terrain = island(opt.seed, opt.size)
+    terrain = (
+        overview(generate(opt.seed, opt.size), opt.lod) / 8500
+        if opt.lod
+        else island(opt.seed, opt.size)
+    )
     if opt.out.suffix.lower() == ".obj":
-        write_obj(opt.out, terrain)
+        write_obj(
+            opt.out, terrain, exaggeration=opt.exaggeration, cell_m=6000 / 2**opt.lod
+        )
     elif opt.out.suffix.lower() == ".png":
         write_png(opt.out, terrain, opt.style)
     else:

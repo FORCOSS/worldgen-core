@@ -1,6 +1,6 @@
 # Worldgen Core roadmap
 
-This is a direction for future releases. The first two milestones are available today.
+This is a direction for future releases. The first three milestones are available today.
 
 ## 0.1 · Terrain and river geometry
 
@@ -13,6 +13,12 @@ This is a direction for future releases. The first two milestones are available 
 - Extract land composition, ridge construction, erosion, climate, drainage networks, lakes and biomes.
 - Expose regional bedrock, terrain, incision, sediment, habitat and seasonal water kernels.
 - Verify the game adapters against archived numeric outputs and use the public island in the profile.
+
+## 0.3 · Relief and display scale
+
+- Constrain ridge uplift, relax steep faces and carve valleys on the original cell grid.
+- Preserve physical proportions by default in OBJ and expose explicit vertical exaggeration.
+- Generate registered overview meshes and switch them by zoom in Shoreline.
 
 ## Next · Connect the layers
 

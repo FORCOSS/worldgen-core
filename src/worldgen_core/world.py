@@ -5,18 +5,14 @@ from hashlib import sha256
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_dilation, binary_opening, distance_transform_edt, zoom
+from scipy.ndimage import binary_dilation, binary_opening, distance_transform_edt
 
+from .authored import build_relief
 from .climate import climate
 from .composition import clean_land, land_field, relief
 from .grid import PARENT_CELL_M, Parent
 from .hydrology import biomes, hydrology_v2, rivers_and_lakes, warp_rivers
 from .relief import (
-    erode,
-    heights_v2,
-    mountain_detail,
-    plain_floor,
-    plain_tilt,
     smooth_line,
 )
 from .structure import StructureSpec
@@ -77,35 +73,7 @@ def terrain(seed, size, layout=None, spines=None):
         raise ValueError("Layout must contain both land and sea")
     ice = np.zeros_like(land)
     elevation = relief(land, rng, size, size)
-    params = dict(seed=key, cell_km=cell_km)
-    floor = plain_floor(land, **params)
-    height, _ = heights_v2(
-        elevation,
-        land,
-        ice,
-        land,
-        ice,
-        ice,
-        config,
-        **params,
-        plain_floor=floor,
-        tilt=plain_tilt(land, **params),
-        neg_noise_scale=0.35,
-        fast=True,
-        profile="crest",
-    )
-    height = mountain_detail(height, land, ice, seed=key)
-    # The physical atlas uses half-resolution erosion and preserves the coastal floor.
-    h2 = zoom(height, 0.5, order=1)
-    l2 = zoom(land.astype(np.float32), 0.5, order=1) > 0.5
-    delta = np.maximum(
-        erode(h2, l2, np.zeros_like(l2), iters=6, k=0.0105),
-        -0.6 * np.maximum(h2 - 5, 0),
-    )
-    correction = zoom(delta, size / len(h2), order=1)
-    height = np.where(land, np.maximum(height + correction, floor), height).astype(
-        np.float32
-    )
+    height = build_relief(elevation, land, ice, config, seed=key)
     return height, land, config, key
 
 

@@ -4,6 +4,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 from .composition import fbm, smoothstep
+from .mountains import ridge_weight
 
 
 def priority_flood(dem, land):
@@ -112,7 +113,7 @@ def heights_v2(
     ):  # v0.3: big negative blobs sank whole basins to the floor (a flat plain, straight rivers)
         noise = np.where(noise < 0, neg_noise_scale * noise, noise)
     h = 120.0 + slope_term + noise
-    rid = (1 - np.abs(fbm(rng, cols, rows, 5, 0.03))) ** 3
+    rid = ridge_weight(fbm(rng, cols, rows, 5, 0.03))
     gx = ((np.arange(cols) + 0.5) / rows).astype(np.float32)[None, :]
     gy = ((np.arange(rows) + 0.5) / rows).astype(np.float32)[:, None]
     xw = gx + 0.018 * fbm(

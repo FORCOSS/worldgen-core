@@ -20,3 +20,4 @@ jobs:
       - run: python -m worldgen_core.island --out sample.png
       - run: python -m worldgen_core.island --out layers.npz
       - run: python examples/region.py
+      - run: python -m worldgen_core.island --size 97 --lod 2 --exaggeration 9 --out detail.obj
