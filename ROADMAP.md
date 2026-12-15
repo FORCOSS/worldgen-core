@@ -28,6 +28,21 @@ This is a direction for future releases. The first three milestones are availabl
 - Add vegetation rules for altitude, slope, soil and available water. Export species and instance transforms separately from engine-specific models.
 - Track algorithm versions, deterministic seeds, runtime, memory and output changes for every release.
 
+## Planned · A visual map editor for macOS
+
+Open the app, pick a seed and start shaping an island. Distribute a standalone Mac app and provide an Xcode project that contributors can open and run. The interface should use the same generator as the Python package.
+
+- **Start with a world.** Show an editable example on first launch. Let people enter a seed, roll a new one or lock it while they compare settings.
+- **Tune the landscape.** Pair sliders with numeric fields and units for ridge height, erosion strength, rainfall and sea level. Support undo, reset and saving a combination as a preset.
+- **See what changed.** Keep the camera fixed while adjusting parameters. Update a quick preview during a drag, then compute the full result on release. Let users compare two versions at the same coordinates.
+- **Inspect and export.** Switch between a 2D layer map and a 3D view. Keep display exaggeration separate from physical elevation. Export PNG, OBJ and numeric layers alongside the seed, settings and generator version.
+
+### Open design questions
+
+- How should a Mac app call and distribute the Python core? Compare an embedded runtime with a local worker process.
+- Which stages can reuse cached data when one slider moves? A preview should preserve the coastline and landmark positions for a fixed layout. Changing the simulation grid size currently changes the world.
+- How should authors edit climate belts and soil rules in the same project? Explore a layer inspector, editable masks and reusable preset files.
+
 ## Planned · Realistic high mountains
 
 Keep high mountain ranges possible wherever a world calls for them. A smoothing pass can remove isolated spikes and still flatten a summit that should dominate the skyline.
@@ -46,7 +61,7 @@ Let authors define new environmental types and processes for a world without edi
 - **Biomes and vegetation.** Let authors combine climate, soil, water availability and custom environmental fields to determine habitats and plant distribution. Expose which rules selected a type at a given location.
 - **Worked example.** Design a fictional rain belt and a porous volcanic soil. Trace how rainfall becomes infiltration, runoff and habitat. Compare with the default world using the same seed.
 
-### Open design questions
+### Environmental design questions
 
 - How should authors express a preset? Compare editable data files, a visual map editor and code extensions. Decide how to validate units, references and conflicting rules.
 - Which inputs are fixed by the author, which are generated, and how should overlapping zones blend? Define how a local exception interacts with a global climate belt.
