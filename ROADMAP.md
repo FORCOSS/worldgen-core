@@ -28,6 +28,30 @@ This is a direction for future releases. The first three milestones are availabl
 - Add vegetation rules for altitude, slope, soil and available water. Export species and instance transforms separately from engine-specific models.
 - Track algorithm versions, deterministic seeds, runtime, memory and output changes for every release.
 
+## Planned · Realistic high mountains
+
+Keep high mountain ranges possible wherever a world calls for them. A smoothing pass can remove isolated spikes and still flatten a summit that should dominate the skyline.
+
+- Compare the same terrain before and after erosion at physical scale. Track summit elevation, prominence above neighbouring passes, area above elevation bands, slope distribution and valley depth across several seeds and resolutions.
+- Include a high-alpine control, a low rolling landscape and a steep lakeshore. Inspect ridge continuity, tributary valleys and transitions into protected terrain in cross-sections and 3D. Check that distant and close views agree on summit positions.
+- Use the [0.3.1 public island](https://github.com/FORCOSS/worldgen-core/releases/tag/v0.3.1) as one reference. Its highest sample is 7,133 m on the 193 × 193 grid. Decide which ranges of values to preserve for each landscape. A high summit is optional on other maps.
+- Compare against real elevation models sampled at the same spacing. Validate authored worlds separately with their own landmarks and constraints.
+
+## Planned · Custom climates, soils and biomes
+
+Let authors define new environmental types and processes for a world without editing the shared generator. Keep world-specific names, assets and rules in separate presets.
+
+- **Climate belts.** Explore latitude and altitude bands, hand-drawn regions and generated masks. Allow local temperature, rainfall, wind and seasonal patterns, including gradual transitions between zones.
+- **Soils and geology.** Define materials by properties such as permeability, water retention, depth and resistance to erosion. Explore how bedrock, slope, sediment and moisture determine where each soil forms.
+- **Biomes and vegetation.** Let authors combine climate, soil, water availability and custom environmental fields to determine habitats and plant distribution. Expose which rules selected a type at a given location.
+- **Worked example.** Design a fictional rain belt and a porous volcanic soil. Trace how rainfall becomes infiltration, runoff and habitat. Compare with the default world using the same seed.
+
+### Open design questions
+
+- How should authors express a preset? Compare editable data files, a visual map editor and code extensions. Decide how to validate units, references and conflicting rules.
+- Which inputs are fixed by the author, which are generated, and how should overlapping zones blend? Define how a local exception interacts with a global climate belt.
+- How should the simulation handle feedback between soil, runoff, erosion and vegetation? Compare a staged calculation with repeated updates and document how to reproduce a result from a seed and preset version.
+
 ## Later · A world through geological time
 
 This is a future research track. The current generator produces a single static landscape.
